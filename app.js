@@ -1,51 +1,47 @@
 /**
  * ============================================================================
- * BRIGHT EXECUTIVE CV + 3D INTERACTIVE CONTROLLER
+ * MIDNIGHT SAPPHIRE 3D PARTICLE PORTFOLIO & CV CONTROLLER (DE / FR / EN / AR)
  * ============================================================================
  */
 (function () {
   const profile = window.DRIVER_PROFILE;
   const i18n = window.I18N;
 
-  let currentLang = localStorage.getItem("driver_portfolio_lang") || "fr";
-  if (!i18n[currentLang]) currentLang = "fr";
+  let currentLang = localStorage.getItem("driver_portfolio_lang") || "de";
+  if (!i18n[currentLang]) currentLang = "de";
 
   let currentTab = "tractors";
-  let activeCorridorId = "euro-tir";
+  let activeCorridorId = "de-west";
 
   function getKey(obj, path) {
     return path.split(".").reduce((acc, part) => (acc ? acc[part] : undefined), obj);
   }
 
   function applyProfile() {
-    const name = profile.fullName[currentLang] || profile.fullName.fr;
-    const avail = profile.availability[currentLang] || profile.availability.fr;
-    const loc = profile.location[currentLang] || profile.location.fr;
+    const name = profile.fullName[currentLang] || profile.fullName.de;
+    const loc = profile.location[currentLang] || profile.location.de;
 
-    document.getElementById("brand-monogram").textContent = profile.monogram;
-    document.getElementById("footer-monogram").textContent = profile.monogram;
-    document.getElementById("header-driver-name").textContent = name;
     document.getElementById("hero-driver-name").textContent = name;
     document.getElementById("footer-name").textContent = name;
-    document.getElementById("header-availability").textContent = avail;
+    document.getElementById("footer-monogram").textContent = profile.monogram;
+    document.getElementById("card-location").textContent = loc;
 
-    const statusDot = document.getElementById("header-status-dot");
-    statusDot.classList.toggle("busy", !profile.availability.available);
+    document.getElementById("sign-line1").textContent = profile.corridorSign.line1;
+    document.getElementById("sign-line2").textContent = profile.corridorSign.line2;
+    document.getElementById("sign-line3").textContent = profile.corridorSign.line3;
 
-    document.getElementById("hero-location").textContent = loc;
-    document.getElementById("hero-phone").textContent = profile.contact.phoneDisplay;
-
-    document.getElementById("stat-years").textContent = `${profile.stats.yearsExp}+`;
-    document.getElementById("stat-km").textContent = profile.stats.safeKm;
-    document.getElementById("stat-time").textContent = profile.stats.onTimeRate;
-    document.getElementById("stat-incidents").textContent = profile.stats.incidents;
+    const portrait = document.getElementById("driver-portrait-img");
+    if (profile.portraitUrl) portrait.src = profile.portraitUrl;
 
     document.getElementById("contact-phone").textContent = profile.contact.phoneDisplay;
     document.getElementById("contact-email").textContent = profile.contact.email;
     document.getElementById("contact-location").textContent = loc;
-
     document.getElementById("direct-whatsapp-link").href =
       `https://wa.me/${profile.contact.phoneRaw}`;
+
+    document.getElementById("print-name").textContent = name;
+    document.getElementById("print-meta").textContent =
+      `Klasse CE / Code 95 / ADR • ${loc} • ${profile.contact.phoneDisplay} • ${profile.contact.email}`;
   }
 
   function applyTranslations() {
@@ -73,15 +69,14 @@
     renderPillars(dict);
     renderSkills(dict);
     renderLanguages();
-    renderFleet(dict);
-    renderLicenses(dict);
-    renderCorridors(dict);
     renderExperience(dict);
+    renderLicenses(dict);
+    renderFleet(dict);
+    renderCorridors(dict);
   }
 
   function renderPillars(dict) {
-    const grid = document.getElementById("pillars-grid");
-    grid.innerHTML = dict.cv.pillars
+    document.getElementById("pillars-grid").innerHTML = dict.about.pillars
       .map(
         (p) => `
       <article class="pillar-card">
@@ -93,8 +88,7 @@
   }
 
   function renderSkills(dict) {
-    const list = document.getElementById("skills-list");
-    list.innerHTML = dict.cv.skills
+    document.getElementById("skills-list").innerHTML = dict.about.skills
       .map(
         (s) => `
       <div class="skill-row">
@@ -111,9 +105,8 @@
   }
 
   function renderLanguages() {
-    const langs = profile.languagesSpoken[currentLang] || profile.languagesSpoken.fr;
-    const list = document.getElementById("languages-list");
-    list.innerHTML = langs
+    const langs = profile.languagesSpoken[currentLang] || profile.languagesSpoken.de;
+    document.getElementById("languages-list").innerHTML = langs
       .map(
         (l) => `
       <div class="lang-row">
@@ -124,27 +117,26 @@
       .join("");
   }
 
-  function renderFleet(dict) {
-    const items = dict.fleet.items[currentTab] || [];
-    const grid = document.getElementById("fleet-grid");
-    grid.innerHTML = items
+  function renderExperience(dict) {
+    document.getElementById("experience-timeline").innerHTML = dict.experience.items
       .map(
-        (item) => `
-      <article class="fleet-card">
-        <div class="fleet-card-top">
-          <span class="fleet-code">${item.code}</span>
-          <span class="fleet-spec">${item.spec}</span>
+        (exp) => `
+      <article class="timeline-item">
+        <div class="timeline-head">
+          <h3 class="timeline-role">${exp.role}</h3>
+          <span class="timeline-period">${exp.period}</span>
         </div>
-        <h3>${item.name}</h3>
-        <p>${item.desc}</p>
+        <div class="timeline-company">${exp.company} • ${exp.location}</div>
+        <ul class="timeline-list">
+          ${exp.highlights.map((h) => `<li>${h}</li>`).join("")}
+        </ul>
       </article>`
       )
       .join("");
   }
 
   function renderLicenses(dict) {
-    const grid = document.getElementById("licenses-grid");
-    grid.innerHTML = dict.licenses.cards
+    document.getElementById("licenses-grid").innerHTML = dict.licenses.cards
       .map(
         (card) => `
       <article class="license-card">
@@ -157,6 +149,23 @@
           <p>${card.detail}</p>
         </div>
         <div class="license-meta">${card.meta}</div>
+      </article>`
+      )
+      .join("");
+  }
+
+  function renderFleet(dict) {
+    const items = dict.fleet.items[currentTab] || [];
+    document.getElementById("fleet-grid").innerHTML = items
+      .map(
+        (item) => `
+      <article class="fleet-card">
+        <div class="fleet-card-top">
+          <span class="fleet-code">${item.code}</span>
+          <span class="fleet-spec">${item.spec}</span>
+        </div>
+        <h3>${item.name}</h3>
+        <p>${item.desc}</p>
       </article>`
       )
       .join("");
@@ -200,25 +209,6 @@
     });
   }
 
-  function renderExperience(dict) {
-    const timeline = document.getElementById("experience-timeline");
-    timeline.innerHTML = dict.experience.items
-      .map(
-        (exp) => `
-      <article class="timeline-item">
-        <div class="timeline-head">
-          <h3 class="timeline-role">${exp.role}</h3>
-          <span class="timeline-period">${exp.period}</span>
-        </div>
-        <div class="timeline-company">${exp.company} • ${exp.location}</div>
-        <ul class="timeline-list">
-          ${exp.highlights.map((h) => `<li>${h}</li>`).join("")}
-        </ul>
-      </article>`
-      )
-      .join("");
-  }
-
   function showToast(msg) {
     const toast = document.getElementById("toast");
     toast.textContent = msg;
@@ -227,23 +217,7 @@
     showToast._timer = setTimeout(() => toast.classList.remove("show"), 2200);
   }
 
-  function setup3DTilt() {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    document.querySelectorAll(".tilt-card").forEach((card) => {
-      card.addEventListener("mousemove", (e) => {
-        const rect = card.getBoundingClientRect();
-        const x = (e.clientX - rect.left) / rect.width - 0.5;
-        const y = (e.clientY - rect.top) / rect.height - 0.5;
-        card.style.transform = `perspective(900px) rotateX(${(-y * 5).toFixed(2)}deg) rotateY(${(x * 5).toFixed(2)}deg) translateY(-2px)`;
-      });
-      card.addEventListener("mouseleave", () => {
-        card.style.transform = "";
-      });
-    });
-  }
-
   function setupEvents() {
-    // Language Switcher
     document.querySelectorAll(".lang-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
         currentLang = btn.dataset.lang;
@@ -252,7 +226,6 @@
       });
     });
 
-    // 3D Trailer Mode Switcher
     document.querySelectorAll(".mode-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
         document.querySelectorAll(".mode-btn").forEach((b) => b.classList.toggle("active", b === btn));
@@ -262,7 +235,6 @@
       });
     });
 
-    // Fleet Tabs
     document.querySelectorAll(".tab-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
         currentTab = btn.dataset.tab;
@@ -275,7 +247,6 @@
       });
     });
 
-    // Mobile Menu
     const mobileBtn = document.getElementById("mobile-menu-btn");
     const mobileDrawer = document.getElementById("mobile-drawer");
     mobileBtn.addEventListener("click", () => {
@@ -295,7 +266,6 @@
       });
     });
 
-    // Copy phone / email
     document.querySelectorAll(".copy-btn").forEach((btn) => {
       btn.addEventListener("click", async () => {
         const type = btn.dataset.copy;
@@ -310,12 +280,10 @@
       });
     });
 
-    // Print CV
     document.querySelectorAll(".print-trigger").forEach((btn) => {
       btn.addEventListener("click", () => window.print());
     });
 
-    // Dispatch Form
     const form = document.getElementById("dispatch-form");
     form.addEventListener("submit", (e) => {
       e.preventDefault();
@@ -323,7 +291,7 @@
       const type = document.getElementById("form-type").value.trim();
       const msg = document.getElementById("form-message").value.trim();
       const text = encodeURIComponent(
-        `Bonjour ${profile.fullName.fr},\nNom/Société: ${name}\nPoste/Mission: ${type}\nMessage: ${msg}`
+        `Hallo ${profile.fullName.de},\nName/Firma: ${name}\nEinsatzart: ${type}\nNachricht: ${msg}`
       );
       window.open(`https://wa.me/${profile.contact.phoneRaw}?text=${text}`, "_blank", "noopener");
     });
@@ -332,12 +300,11 @@
       const name = document.getElementById("form-name").value.trim();
       const type = document.getElementById("form-type").value.trim();
       const msg = document.getElementById("form-message").value.trim();
-      const subject = encodeURIComponent(`[Recrutement / Mission] ${type || "Transport"} - ${name || "Contact"}`);
-      const body = encodeURIComponent(`Nom / Société: ${name}\nPoste: ${type}\n\n${msg}`);
+      const subject = encodeURIComponent(`[Bewerbung / Tour] ${type || "LKW CE"} - ${name || "Kontakt"}`);
+      const body = encodeURIComponent(`Name / Firma: ${name}\nEinsatzart: ${type}\n\n${msg}`);
       window.location.href = `mailto:${profile.contact.email}?subject=${subject}&body=${body}`;
     });
 
-    // Scroll reveal
     const observer = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
@@ -350,8 +317,6 @@
       { threshold: 0.1 }
     );
     document.querySelectorAll(".reveal").forEach((el) => observer.observe(el));
-
-    setup3DTilt();
   }
 
   document.getElementById("footer-year").textContent = new Date().getFullYear();
